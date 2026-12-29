@@ -495,7 +495,7 @@ export default function Chatbot() {
 
   useEffect(() => {
     if (open && messages.length === 0) {
-      setTimeout(() => setMessages([{ role: 'bot', text: WELCOME }]), 300)
+      setTimeout(() => setMessages([{ role: 'bot', text: (custom.current.welcome || WELCOME) }]), 300)
     }
     if (open) setTimeout(() => inputRef.current?.focus(), 400)
   }, [open])
@@ -545,6 +545,13 @@ export default function Chatbot() {
   }
 
   const chatId = useRef(null)
+  const custom = useRef({})
+  useEffect(() => {
+    (async () => {
+      try { const { data } = await supabase.from('kita_settings').select('data').eq('id', 1).maybeSingle(); custom.current = data?.data || {} }
+      catch { /* built-in messages */ }
+    })()
+  }, [])
   const send = useCallback(async (msgText) => {
     const text = (msgText ?? input).trim()
     if (!text) return
@@ -579,6 +586,7 @@ export default function Chatbot() {
       if (data?.[0]) { log(data[0].answer, 'knowledge'); pushBot(data[0].answer); return }
     } catch { /* fall back to built-in replies */ }
 
+    if (baseResult.text === FALLBACK && custom.current.fallback) result.text = custom.current.fallback
     log(result.text, baseResult.text === FALLBACK ? 'unanswered' : 'builtin')
     setTimeout(() => {
       pushBot(result.text, result.showContact ? { isContact: true } : {})

@@ -13,15 +13,31 @@ const FIELDS = [
   ['payment', 'Payment instructions', 'area'], ['notes', 'Notes and terms', 'area'],
 ]
 
-export default function InvoiceGenerator() {
-  const [f, setF] = useState(() => ({ number: `INV-${day().replaceAll('-', '')}-${Math.floor(1000 + Math.random() * 9000)}`, issued: day(), due: day(14), currency: 'KES', vatRate: 16 }))
+const KINDS = { invoice: ['Invoice', 'INV'], quotation: ['Quotation', 'QUO'], receipt: ['Receipt', 'RCT'] }
+const PROFILE = 'rg-business-profile'
+const readProfile = () => { try { return JSON.parse(localStorage.getItem(PROFILE)) || {} } catch { return {} } }
+
+export default function InvoiceGenerator({ kind = 'invoice' }) {
+  const [name, prefix] = KINDS[kind]
+  const [f, setF] = useState(() => ({ number: `${prefix}-${day().replaceAll('-', '')}-${Math.floor(1000 + Math.random() * 9000)}`, issued: day(), due: day(14), currency: 'KES', vatRate: 16, method: 'M-Pesa', ...readProfile().f }))
   const [items, setItems] = useState(() => [blank()])
   const [vatOn, setVatOn] = useState(false)
-  const [logo, setLogo] = useState('')
+  const [logo, setLogo] = useState(() => readProfile().logo || '')
   const sheet = useRef(null)
   const set = k => e => setF(p => ({ ...p, [k]: e.target.value }))
   const edit = (id, k, v) => setItems(l => l.map(i => i.id === id ? { ...i, [k]: v } : i))
-  const t = totals(items, vatOn, f.vatRate)
+  const raw = totals(items, false, 0)
+  const discount = Math.min(raw.sub, Math.round(Math.max(0, Number(f.discount) || 0) * 100))
+  const vat = vatOn ? Math.round((raw.sub - discount) * Math.max(0, Number(f.vatRate) || 0) / 100) : 0
+  const t = { sub: raw.sub, vat, total: raw.sub - discount + vat }
+  const paid = Math.round(Math.max(0, Number(f.paid) || 0) * 100)
+  const balance = Math.max(0, t.total - paid)
+  const status = !paid ? 'Unpaid' : balance ? 'Part paid' : 'Paid in full'
+  const saveProfile = () => {
+    const { business, contact, color, payment, notes } = f
+    try { localStorage.setItem(PROFILE, JSON.stringify({ f: { business, contact, color, payment, notes }, logo })); toast.success('Business details saved on this device') }
+    catch { toast.error('Could not save. Try a smaller logo.') }
+  }
   const money = c => `${f.currency} ${(c / 100).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
   const upload = e => {
@@ -47,7 +63,7 @@ export default function InvoiceGenerator() {
   }
 
   const share = async () => {
-    const text = `Invoice ${f.number} from ${f.business || 'us'}: ${money(t.total)}, due ${f.due}`
+    const text = `${name} ${f.number} from ${f.business || 'us'}: ${money(t.total)}`
     try {
       if (navigator.share) await navigator.share({ title: f.number, text })
       else { await navigator.clipboard.writeText(text); toast.success('Summary copied') }
@@ -60,16 +76,17 @@ export default function InvoiceGenerator() {
 
   return (
     <PageWrapper>
-      <SEO path="/tools/invoice" title="Free Invoice Generator" description="Create, print and save professional invoices in KES." />
+      <SEO path={`/tools/${kind}`} title={`Free ${name} Generator`} description={`Create and save professional ${name.toLowerCase()}s in KES.`} />
       <section className="section-px" style={{ padding: '3rem 1.25rem' }}>
         <div className="rg-page" style={{ maxWidth: 1200 }}>
-          <h1 style={{ fontSize: '2rem' }}>Invoice Generator</h1>
-          <p style={{ marginBottom: '2rem' }}>Fill in your details and check the preview. To download, press the button and choose “Save as PDF”. Nothing is stored, so save before leaving.</p>
+          <h1 style={{ fontSize: '2rem' }}>{name} Generator</h1>
+          <p style={{ marginBottom: '2rem' }}>Fill in your details and check the preview. To download, press the button and choose “Save as PDF”. Documents are not stored, so download before leaving.</p>
           <div style={{ display: 'grid', gap: '2rem', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', alignItems: 'start' }}>
             <div style={{ display: 'grid', gap: '0.8rem' }}>
               <label>Logo<input type="file" accept="image/*" onChange={upload} className="input-base" /></label>
-              {FIELDS.map(([k, label, type]) => (
-                <label key={k}>{label}
+              <button className="btn btn-outline" onClick={saveProfile}>Save my business details</button>
+              {FIELDS.filter(([k]) => kind !== 'receipt' || k !== 'due').map(([k, label, type]) => (
+                <label key={k}>{k === 'number' ? `${name} number` : k === 'due' && kind === 'quotation' ? 'Valid until' : k === 'issued' && kind === 'receipt' ? 'Payment date' : label}
                   {type === 'area'
                     ? <textarea className="input-base" rows={2} value={f[k] || ''} onChange={set(k)} />
                     : <input className="input-base" type={type || 'text'} value={f[k] || ''} onChange={set(k)} />}
@@ -81,6 +98,12 @@ export default function InvoiceGenerator() {
                   {['KES', 'USD', 'EUR', 'GBP', 'UGX', 'TZS'].map(c => <option key={c}>{c}</option>)}
                 </select>
               </label>
+              <label>Discount (amount)<input className="input-base" type="number" min="0" value={f.discount || ''} onChange={set('discount')} /></label>
+              {kind === 'receipt' && <>
+                <label>Amount paid<input className="input-base" type="number" min="0" value={f.paid || ''} onChange={set('paid')} /></label>
+                <label>Payment method<select className="input-base" value={f.method} onChange={set('method')}>{['M-Pesa', 'Bank transfer', 'Cash', 'Card', 'Cheque'].map(m => <option key={m}>{m}</option>)}</select></label>
+                <label>Transaction reference<input className="input-base" value={f.ref || ''} onChange={set('ref')} /></label>
+              </>}
               <label><input type="checkbox" checked={vatOn} onChange={e => setVatOn(e.target.checked)} /> Add VAT</label>
               {vatOn && <label>VAT rate (%)<input className="input-base" type="number" min="0" value={f.vatRate} onChange={set('vatRate')} /></label>}
               <h2 style={{ fontSize: '1.2rem' }}>Products or services</h2>
@@ -106,9 +129,9 @@ export default function InvoiceGenerator() {
                     {logo && <img src={logo} alt="Business logo" style={{ maxHeight: 70, maxWidth: 200 }} />}
                     <div style={{ fontSize: 22, fontWeight: 700 }}>{f.business || 'Your business'}</div>
                     <div style={pre}>{f.contact}</div>
-                    <div style={{ fontSize: 18, color: f.color || '#C8102E', fontWeight: 700 }}>Invoice {f.number}</div>
-                    <div style={pre}>{`Issued: ${f.issued}\nDue: ${f.due}`}</div>
-                    <strong>Bill to: {f.client}</strong>
+                    <div style={{ fontSize: 18, color: f.color || '#C8102E', fontWeight: 700 }}>{name} {f.number}</div>
+                    <div style={pre}>{kind === 'receipt' ? `Payment date: ${f.issued}\nMethod: ${f.method}\nReference: ${f.ref || 'None'}` : `Issued: ${f.issued}\n${kind === 'quotation' ? 'Valid until' : 'Due'}: ${f.due}`}</div>
+                    <strong>{kind === 'receipt' ? 'Received from' : kind === 'quotation' ? 'Prepared for' : 'Bill to'}: {f.client}</strong>
                     <div style={pre}>{f.clientContact}</div>
                     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                       <thead><tr><th style={left}>Description</th><th style={cell}>Qty</th><th style={cell}>Unit price</th><th style={cell}>Total</th></tr></thead>
@@ -118,11 +141,15 @@ export default function InvoiceGenerator() {
                     </table>
                     <div style={{ textAlign: 'right', margin: '12px 0 20px' }}>
                       <div>Subtotal: {money(t.sub)}</div>
+                      {discount > 0 && <div>Discount: {money(discount)}</div>}
                       {vatOn && <div>VAT ({f.vatRate || 0}%): {money(t.vat)}</div>}
                       <div style={{ fontSize: 17, fontWeight: 700 }}>Total: {money(t.total)}</div>
+                      {kind === 'receipt' && <><div>Amount paid: {money(paid)}</div><div>Balance: {money(balance)}</div><div><strong>{status}</strong></div></>}
                     </div>
                     {f.payment && <><strong>Payment instructions</strong><div style={pre}>{f.payment}</div></>}
                     {f.notes && <><strong>Notes and terms</strong><div style={pre}>{f.notes}</div></>}
+                    {kind === 'quotation' && <p style={{ marginTop: 28, lineHeight: 2.4 }}>Accepted by: ____________________<br />Signature: ______________ Date: __________</p>}
+                    {kind === 'receipt' && <p style={{ marginTop: 28 }}>Received by: ____________________</p>}
                   </div>
                 </div>
               </div>

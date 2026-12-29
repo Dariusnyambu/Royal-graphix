@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { supabase } from '@/lib/supabase'
 
+import KitaExtras from './KitaExtras'
+
 const CATEGORIES = ['Company information', 'Website design and development', 'Mobile apps', 'Services and packages', 'Pricing', 'FAQs', 'Client onboarding', 'Technical support', 'Policies and terms', 'Contact information']
 const EMPTY = { question: '', answer: '', category: 'FAQs', status: 'draft', enabled: true }
 
@@ -43,6 +45,8 @@ export default function KitaKnowledge() {
   return (
     <div className="rg-page">
       <h1 style={{ fontSize: '1.6rem' }}>Kita knowledge base</h1>
+      <KitaExtras onImported={load} />
+      <h2>Questions and answers</h2>
       <label>Question<input className="input-base" value={form.question} onChange={set('question')} /></label>
       <label>Answer<textarea className="input-base" rows={4} value={form.answer} onChange={set('answer')} /></label>
       <select className="input-base" aria-label="Category" value={form.category} onChange={set('category')}>{CATEGORIES.map(c => <option key={c}>{c}</option>)}</select>

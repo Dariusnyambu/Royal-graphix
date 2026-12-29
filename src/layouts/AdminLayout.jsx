@@ -23,6 +23,8 @@ const SIDEBAR_LINKS = [
   { path: '/admin/kita',         label: 'Kita Training', icon: MessageSquare },
   { path: '/admin/kita-conversations', label: 'Kita Conversations', icon: MessageSquare },
   { path: '/admin/hero-slides', label: 'Hero Slides', icon: Settings },
+  { path: '/admin/popups', label: 'Popups', icon: Settings },
+  { path: '/admin/tools', label: 'Business Tools', icon: Settings },
   { path: '/admin/settings',     label: 'Settings',        icon: Settings },
 ]
 

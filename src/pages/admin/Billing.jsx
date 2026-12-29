@@ -62,6 +62,8 @@ export default function Billing() {
     const type = !due ? 'Payment received' : balance === 0 ? (paid ? 'Final balance payment' : 'Full payment received') : paid ? 'Partial or milestone payment received' : 'Deposit received'
     const data = {
       title: { quotation: 'Quotation', invoice: 'Invoice', receipt: 'Receipt' }[kind],
+      form: { f: { ...f, verified: false }, items },
+      expires: quote ? expiry.toISOString() : null,
       date: date(new Date()), ref: f.ref?.trim(),
       client: [`${receipt ? 'Received from' : 'Client'}: ${f.client}`, f.company, f.address, f.email, f.phone,
         f.project && `Project: ${f.project}`, quote && `Valid until: ${date(expiry)}`, quote && f.preparedBy && `Prepared by: ${f.preparedBy}`,
@@ -140,6 +142,9 @@ export default function Billing() {
         <div key={d.id} className="rg-row">
           <button className="btn btn-outline" onClick={() => print(d)}>Print or download {d.kind} {d.seq}: {money(d.total)}</button>
           <button className="btn btn-outline" onClick={() => share(d)}>Share summary</button>
+          {d.kind === 'quotation' && d.data.form && <button className="btn btn-outline" onClick={() => { setKind('quotation'); setF(d.data.form.f); setItems(d.data.form.items); window.scrollTo(0, 0); toast('Edit, then create a new revision') }}>Revise</button>}
+          {d.kind === 'quotation' && (d.accepted_at ? <small>Accepted by {d.accepted_name}. {d.accept_comment}</small>
+            : <button className="btn btn-outline" onClick={() => navigator.clipboard.writeText(`${window.location.origin}/quote/${d.id}`).then(() => toast.success('Link copied'), () => toast.error('Copy failed'))}>Copy acceptance link</button>)}
         </div>
       ))}
     </div>

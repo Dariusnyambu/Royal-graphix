@@ -37,6 +37,10 @@ export default function KitaConversations() {
     <div className="rg-page">
       <h1 style={{ fontSize: '1.6rem' }}>Kita conversations</h1>
       <p>Latest {rows.length} questions: {new Set(rows.map(m => m.conversation_id)).size} conversations, {rows.filter(FILTERS.Unanswered).length} unanswered, {rows.filter(m => m.feedback === 'helpful').length} marked helpful, {rows.filter(FILTERS.Incorrect).length} incorrect.</p>
+      <h2>Questions in the last 14 days</h2>
+      {[...Array(14)].map((_, i) => { const day = new Date(Date.now() - (13 - i) * 864e5).toDateString(); const n = rows.filter(m => new Date(m.created_at).toDateString() === day).length; return <div key={day} style={{ display: 'flex', gap: 8, alignItems: 'center' }}><small style={{ width: 90 }}>{day.slice(4, 10)}</small><div style={{ height: 10, width: `${n / Math.max(1, rows.length) * 60}%`, background: '#C8102E' }} /><small>{n}</small></div> })}
+      <h2>Most asked</h2>
+      <ol>{Object.entries(rows.filter(m => m.source !== 'lead').reduce((o, m) => { const q = m.question.toLowerCase().trim(); o[q] = (o[q] || 0) + 1; return o }, {})).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([q, n]) => <li key={q}>{q} ({n})</li>)}</ol>
       <select className="input-base" aria-label="Filter" value={filter} onChange={e => setFilter(e.target.value)}>{Object.keys(FILTERS).map(k => <option key={k}>{k}</option>)}</select>
       <input className="input-base" placeholder="Search messages" value={find} onChange={e => setFind(e.target.value)} />
       {!chats.length && <p>No messages to show.</p>}

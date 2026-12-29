@@ -95,8 +95,16 @@ Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   try {
     const { action, value } = await req.json()
-    if (!['domain', 'seo'].includes(action) || typeof value !== 'string' || value.length > 300) throw new Error('Invalid request')
+    if (!['domain', 'seo', 'import'].includes(action) || typeof value !== 'string' || value.length > 300) throw new Error('Invalid request')
     const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
+    if (action === 'import') {
+      const { data } = await db.auth.getUser(req.headers.get('authorization')?.replace('Bearer ', '') || '')
+      if (!data.user) throw new Error('Sign in as an admin')
+      const { res } = await safeFetch(value)
+      if (!res.ok || !res.headers.get('content-type')?.includes('text/html')) throw new Error('The page could not be read')
+      const text = (await readText(res)).replace(/<(script|style|nav|footer)[\s\S]*?<\/\1>/gi, '').replace(/<\/(p|h[1-6]|li|div|section)>/gi, '\n\n').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/[ \t]+/g, ' ')
+      return reply({ text })
+    }
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown'
     const { count, error } = await db.from('tool_hits').select('*', { count: 'exact', head: true }).eq('ip', ip).gt('created_at', new Date(Date.now() - 600_000).toISOString())
     if (error) throw new Error('The tool is not set up yet')

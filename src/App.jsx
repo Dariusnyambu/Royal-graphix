@@ -39,6 +39,14 @@ import NotFound from '@/pages/NotFound'
 import QrGenerator from '@/pages/tools/QrGenerator'
 import HeroSlides from '@/pages/admin/HeroSlides'
 import { DomainChecker, SeoChecker } from '@/pages/tools/Checkers'
+import PromoPopup from '@/components/popup/PromoPopup'
+import Popups from '@/pages/admin/Popups'
+import { ProfitCalculator, WhatsAppLink } from '@/pages/tools/MoreTools'
+import { VatCalculator, LoanCalculator, CashFlow } from '@/pages/tools/MoneyTools'
+import ToolGate from '@/components/ToolGate'
+import ToolSettings from '@/pages/admin/ToolSettings'
+import QuoteAccept from '@/pages/QuoteAccept'
+import ToolExtras from '@/components/ToolExtras'
 import Tools from '@/pages/tools/Tools'
 import InvoiceGenerator from '@/pages/tools/InvoiceGenerator'
 import CostCalculator from '@/pages/tools/CostCalculator'
@@ -55,7 +63,9 @@ export default function App() {
     <ThemeProvider>
       <AuthProvider>
         {/* Smart popups — app download, Google review, social follow */}
-        <SmartPopups />
+        <div className="rg-smart"><SmartPopups /></div>
+        <PromoPopup />
+        <ToolGate />
         <AnimatePresence mode="wait">
           <Routes location={location} key={location.pathname}>
             {/* Public site */}
@@ -73,8 +83,16 @@ export default function App() {
               <Route path="/contact" element={<Contact />} />
               <Route path="/track" element={<TrackProject />} />
               <Route path="/refer" element={<Refer />} />
+              <Route path="/quote/:id" element={<QuoteAccept />} />
               <Route path="/tools" element={<Tools />} />
               <Route path="/tools/invoice" element={<InvoiceGenerator />} />
+              <Route path="/tools/quotation" element={<InvoiceGenerator kind="quotation" />} />
+              <Route path="/tools/receipt" element={<InvoiceGenerator kind="receipt" />} />
+              <Route path="/tools/vat" element={<VatCalculator />} />
+              <Route path="/tools/loan" element={<LoanCalculator />} />
+              <Route path="/tools/cash-flow" element={<CashFlow />} />
+              <Route path="/tools/profit" element={<ProfitCalculator />} />
+              <Route path="/tools/whatsapp-link" element={<WhatsAppLink />} />
               <Route path="/tools/domain" element={<DomainChecker />} />
               <Route path="/tools/seo" element={<SeoChecker />} />
               <Route path="/tools/qr-code" element={<QrGenerator />} />
@@ -107,6 +125,8 @@ export default function App() {
               <Route path="referrals" element={<AdminReferrals />} />
               <Route path="calculator" element={<CalculatorPricing />} />
               <Route path="billing" element={<AdminBilling />} />
+              <Route path="tools" element={<ToolSettings />} />
+              <Route path="popups" element={<Popups />} />
               <Route path="hero-slides" element={<HeroSlides />} />
               <Route path="payment-settings" element={<PaymentSettings />} />
               <Route path="kita" element={<KitaKnowledge />} />
@@ -116,6 +136,7 @@ export default function App() {
 
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <ToolExtras />
         </AnimatePresence>
       </AuthProvider>
     </ThemeProvider>

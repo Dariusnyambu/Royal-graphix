@@ -463,3 +463,7 @@
   .rg-admin [style*="position: fixed"] { overflow-y: auto; }
   .rg-admin [style*="position: fixed"] > * { max-width: calc(100vw - 24px) !important; max-height: 90vh; overflow-y: auto; }
 }
+body[data-promo] .rg-smart { display: none; }
+@keyframes rg-fade { from { opacity: 0 } }
+@keyframes rg-slide { from { opacity: 0; transform: translateY(40px) } }
+@media (prefers-reduced-motion: reduce) { [role=dialog] { animation: none !important } }

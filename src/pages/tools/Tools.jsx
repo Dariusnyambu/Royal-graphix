@@ -1,33 +1,41 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { FileText, Calculator, QrCode, Globe, Search } from 'lucide-react'
+import { FileText, FileSignature, Receipt, Percent, BadgePercent, Landmark, Wallet, QrCode, MessageCircle, Search, Globe, Calculator } from 'lucide-react'
 import SEO from '@/components/seo/SEO'
 import PageWrapper from '@/components/ui/PageWrapper'
+import { useTools } from '@/hooks/useTools'
 
-const TOOLS = [
-  ['/tools/domain', Globe, 'Domain Name Checker', 'See whether your business name is free across popular domain endings.', 'New businesses, organisations and creators choosing a name.'],
-  ['/tools/seo', Search, 'Website SEO Checker', 'Get a score for one page, with the problems found and how to fix them.', 'Anyone who already has a website.'],
-  ['/tools/invoice', FileText, 'Invoice Generator', 'Create a branded invoice with your logo, colour and VAT, then save it as a PDF.', 'Shops, freelancers, consultants and service businesses.'],
-  ['/tools/qr-code', QrCode, 'QR Code Generator', 'Turn a link or text into a QR code in your brand colours, ready to print.', 'Restaurants, event organisers, retailers and anyone with a link to share.'],
-  ['/tools/cost-calculator', Calculator, 'Website Cost Calculator', 'Choose your pages and features to see an estimate and request a quotation.', 'Businesses, organisations and individuals planning a website.'],
-]
+const ICONS = { invoice: FileText, quotation: FileSignature, receipt: Receipt, profit: Percent, vat: BadgePercent, loan: Landmark, 'cash-flow': Wallet, 'qr-code': QrCode, 'whatsapp-link': MessageCircle, seo: Search, domain: Globe, 'cost-calculator': Calculator }
 
 export default function Tools() {
+  const [all] = useTools()
+  const [find, setFind] = useState('')
+  const [cat, setCat] = useState('All')
+  const tools = all.filter(t => t.enabled)
+  const shown = tools.filter(t => (cat === 'All' || t.category === cat) && `${t.name} ${t.description} ${t.who}`.toLowerCase().includes(find.toLowerCase()))
+  const card = t => { const Icon = ICONS[t.slug]; return (
+    <Link key={t.slug} to={`/tools/${t.slug}`} className="rg-tool">
+      <Icon /><h2>{t.name}{t.badge && <em style={{ fontSize: 12, color: '#C8102E' }}> {t.badge}</em>}</h2><p>{t.description}</p><small><b>Who can use it:</b> {t.who}</small><span>Open tool →</span>
+    </Link>
+  ) }
+  const featured = tools.filter(t => t.featured)
   return (
     <PageWrapper>
-      <SEO path="/tools" title="Free Business Tools" description="Free business tools from Royal Graphix." />
+      <SEO path="/tools" title="Free Business Tools" description="Free invoice, pricing, VAT, QR and website tools for businesses in Kenya." />
       <section style={{ padding: '4rem 1.25rem', textAlign: 'center', background: 'linear-gradient(135deg,#111,#3a0a12)', color: '#fff' }}>
         <h1 style={{ fontSize: 'clamp(2rem,5vw,3rem)', color: '#fff' }}>Free Business Tools</h1>
-        <p style={{ maxWidth: 520, margin: '1rem auto 0', color: '#eee' }}>Simple tools for any brand. No account needed.</p>
+        <input className="input-base" aria-label="Search tools" placeholder="Search tools" value={find} onChange={e => setFind(e.target.value)} style={{ maxWidth: 420, width: '100%', marginTop: '1.5rem' }} />
       </section>
-      <section style={{ padding: '3rem 1.25rem' }}>
-        <div className="container rg-tools">
-          {TOOLS.map(([to, Icon, name, text, who]) => (
-            <Link key={to} to={to} className="rg-tool">
-              <Icon /><h2>{name}</h2><p>{text}</p><small><b>Who can use it:</b> {who}</small><span>Open tool →</span>
-            </Link>
-          ))}
+      <section style={{ padding: '2.5rem 1.25rem' }}>
+        <div className="container" style={{ display: 'grid', gap: '1.5rem' }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+            {['All', ...new Set(tools.map(t => t.category))].map(c => <button key={c} aria-pressed={c === cat} onClick={() => setCat(c)} style={{ minHeight: 42, padding: '0 1rem', borderRadius: 999, border: '1px solid #C8102E', background: c === cat ? '#C8102E' : '#fff', color: c === cat ? '#fff' : '#C8102E', cursor: 'pointer' }}>{c}</button>)}
+          </div>
+          {!find && cat === 'All' && featured.length > 0 && <><h2>Featured tools</h2><div className="rg-tools">{featured.map(card)}</div><h2>All tools</h2></>}
+          <div className="rg-tools">{shown.map(card)}</div>
+          {!shown.length && <p>No tools match your search.</p>}
+          <p style={{ textAlign: 'center' }}>Need a website for your business? <Link to="/contact" style={{ color: '#C8102E' }}>Talk to Royal Graphix</Link></p>
         </div>
-        <p style={{ textAlign: 'center', marginTop: '2.5rem' }}>Need a website for your business? <Link to="/contact" style={{ color: '#C8102E' }}>Talk to Royal Graphix</Link></p>
       </section>
     </PageWrapper>
   )
