@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { MessageCircle, X, Send, Phone, Mail, ChevronDown, ChevronUp } from 'lucide-react'
 import { submitToGoogleSheets } from '@/lib/googleSheets'
+import { supabase } from '@/lib/supabase'
 
 // ─────────────────────────────────────────────────────────────
 // KITA v4 — Royal Graphix Conversational Sales Assistant
@@ -543,7 +544,8 @@ export default function Chatbot() {
     }
   }
 
-  const send = useCallback((msgText) => {
+  const chatId = useRef(null)
+  const send = useCallback(async (msgText) => {
     const text = (msgText ?? input).trim()
     if (!text) return
     setInput('')
@@ -556,9 +558,28 @@ export default function Chatbot() {
     const result = enrichReply(text, context, baseResult)
     setContext(result.ctx)
 
+    // Lead-form details are never logged, only the question that started it
+    const log = (answer, source) => {
+      try {
+        chatId.current ||= crypto.randomUUID()
+        supabase.from('kita_messages').insert([{ conversation_id: chatId.current, question: text.slice(0, 1000), answer: answer.slice(0, 4000), source }]).then(() => {}, () => {})
+      } catch { /* logging must not break the chat */ }
+    }
+    if (result.text === '__LEAD__' || result.triggerLead) log('Started the enquiry form', 'lead')
+
     if (result.text === '__LEAD__') { setTimeout(() => startLead(), 500); return }
     if (result.triggerLead)         { setTimeout(() => startLead(), 700); return }
 
+    // Published knowledge takes priority over the built-in replies
+    try {
+      const { data } = await Promise.race([
+        supabase.rpc('kita_search', { q: text, drafts: false }),
+        new Promise(done => setTimeout(() => done({}), 2500)),
+      ])
+      if (data?.[0]) { log(data[0].answer, 'knowledge'); pushBot(data[0].answer); return }
+    } catch { /* fall back to built-in replies */ }
+
+    log(result.text, baseResult.text === FALLBACK ? 'unanswered' : 'builtin')
     setTimeout(() => {
       pushBot(result.text, result.showContact ? { isContact: true } : {})
       if (result.upsell) {

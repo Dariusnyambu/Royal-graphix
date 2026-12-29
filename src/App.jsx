@@ -36,6 +36,17 @@ import TrackProject from '@/pages/TrackProject'
 import Refer from '@/pages/Refer'
 import AdminReferrals from '@/pages/admin/Referrals'
 import NotFound from '@/pages/NotFound'
+import QrGenerator from '@/pages/tools/QrGenerator'
+import HeroSlides from '@/pages/admin/HeroSlides'
+import { DomainChecker, SeoChecker } from '@/pages/tools/Checkers'
+import Tools from '@/pages/tools/Tools'
+import InvoiceGenerator from '@/pages/tools/InvoiceGenerator'
+import CostCalculator from '@/pages/tools/CostCalculator'
+import CalculatorPricing from '@/pages/admin/CalculatorPricing'
+import AdminBilling from '@/pages/admin/Billing'
+import PaymentSettings from '@/pages/admin/PaymentSettings'
+import KitaKnowledge from '@/pages/admin/KitaKnowledge'
+import KitaConversations from '@/pages/admin/KitaConversations'
 
 export default function App() {
   const location = useLocation()
@@ -62,6 +73,12 @@ export default function App() {
               <Route path="/contact" element={<Contact />} />
               <Route path="/track" element={<TrackProject />} />
               <Route path="/refer" element={<Refer />} />
+              <Route path="/tools" element={<Tools />} />
+              <Route path="/tools/invoice" element={<InvoiceGenerator />} />
+              <Route path="/tools/domain" element={<DomainChecker />} />
+              <Route path="/tools/seo" element={<SeoChecker />} />
+              <Route path="/tools/qr-code" element={<QrGenerator />} />
+              <Route path="/tools/cost-calculator" element={<CostCalculator />} />
             </Route>
 
             {/* Admin login (standalone) */}
@@ -88,6 +105,12 @@ export default function App() {
               <Route path="services" element={<AdminServices />} />
               <Route path="projects" element={<AdminProjects />} />
               <Route path="referrals" element={<AdminReferrals />} />
+              <Route path="calculator" element={<CalculatorPricing />} />
+              <Route path="billing" element={<AdminBilling />} />
+              <Route path="hero-slides" element={<HeroSlides />} />
+              <Route path="payment-settings" element={<PaymentSettings />} />
+              <Route path="kita" element={<KitaKnowledge />} />
+              <Route path="kita-conversations" element={<KitaConversations />} />
               <Route path="settings" element={<AdminSettings />} />
             </Route>
 

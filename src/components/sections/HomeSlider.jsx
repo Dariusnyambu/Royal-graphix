@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
+import { supabase } from '@/lib/supabase'
 
-const SLIDES = [
+export const DEFAULT_SLIDES = [
   {
     id: 1,
     tag: 'Web Design & Development',
@@ -82,11 +83,21 @@ export default function HomeSlider() {
   const [current, setCurrent] = useState(0)
   const [paused,  setPaused]  = useState(false)
   const [dir,     setDir]     = useState(1)
+  const [SLIDES,  setSlides]  = useState(DEFAULT_SLIDES)
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const { data } = await supabase.from('hero_slides').select('*').eq('published', true).order('sort')
+        if (data?.length) { setCurrent(0); setSlides(data.map(s => ({ ...s, ctaLink: s.cta_link || '/contact', secondaryLink: s.secondary_link || '/portfolio' }))) }
+      } catch { /* keep the built-in slides */ }
+    })()
+  }, [])
 
   const next = useCallback(() => {
     setDir(1)
     setCurrent(p => (p + 1) % SLIDES.length)
-  }, [])
+  }, [SLIDES.length])
 
   const goTo = useCallback((i) => {
     setDir(i > current ? 1 : -1)
@@ -99,7 +110,7 @@ export default function HomeSlider() {
     return () => clearInterval(t)
   }, [paused, next])
 
-  const slide = SLIDES[current]
+  const slide = SLIDES[current] || SLIDES[0]
 
   const imgVariants = {
     enter:  (d) => ({ opacity: 0, scale: 1.08, x: d * 60 }),

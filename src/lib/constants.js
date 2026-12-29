@@ -10,6 +10,7 @@ export const NAV_LINKS = [
   { label: 'Portfolio',     path: '/portfolio' },
   { label: 'Blog',          path: '/blog' },
   { label: 'Pricing',       path: '/pricing' },
+  { label: 'Free Tools',    path: '/tools' },
   { label: 'Reviews',       path: '/reviews' },
   { label: 'Careers',       path: '/careers' },
   { label: 'Track Project', path: '/track' },

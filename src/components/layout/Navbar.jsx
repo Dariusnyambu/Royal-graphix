@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { X, Sun, Moon } from 'lucide-react'
+import { X } from 'lucide-react'
 import { SOCIAL_LINKS } from '@/lib/constants'
 
 // Inline SVG social icons for mobile panel
@@ -12,12 +12,10 @@ const SocialIcon = ({ href, label, color, children }) => (
 )
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useTheme } from '@/context/ThemeContext'
 import { useAuth } from '@/context/AuthContext'
 import { NAV_LINKS } from '@/lib/constants'
 
 export default function Navbar() {
-  const { theme, toggleTheme } = useTheme()
   const { user } = useAuth()
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -58,8 +56,6 @@ export default function Navbar() {
         <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', flexShrink: 0 }}>
           <div style={{
             width: 38, height: 38, borderRadius: '50%', overflow: 'hidden',
-            border: '2px solid rgba(200,16,46,0.3)',
-            boxShadow: '0 0 12px rgba(200,16,46,0.2)',
           }}>
             <img src="/logo.png" alt="Royal Graphix" style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               onError={e => {
@@ -93,24 +89,6 @@ export default function Navbar() {
 
         {/* Right Side */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginLeft: 'auto' }}>
-          {/* Theme Toggle */}
-          <button
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
-            style={{
-              width: 36, height: 36, borderRadius: '50%',
-              border: '1px solid var(--border-med)',
-              background: 'var(--surface)',
-              cursor: 'pointer', display: 'flex', alignItems: 'center',
-              justifyContent: 'center', fontSize: '0.95rem',
-              transition: 'all 0.25s',
-              boxShadow: 'var(--shadow-sm)',
-            }}
-            onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--red)'}
-            onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border-med)'}
-          >
-            {theme === 'dark' ? <Sun size={16} strokeWidth={1.8} /> : <Moon size={16} strokeWidth={1.8} />}
-          </button>
 
           {/* Admin accessible at /admin - not shown in public nav */}
 
@@ -259,16 +237,6 @@ export default function Navbar() {
                   <SocialIcon href={SOCIAL_LINKS.facebook} label="Facebook" color="#1877F2">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.07C24 5.41 18.63 0 12 0S0 5.41 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.88v2.27h3.32l-.53 3.49h-2.79V24C19.61 23.1 24 18.1 24 12.07z"/></svg>
                   </SocialIcon>
-                </div>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <button onClick={toggleTheme} style={{
-                    flex: 1, padding: '0.6rem', borderRadius: 'var(--radius-sm)',
-                    border: '1px solid var(--border-med)', background: 'var(--bg2)',
-                    cursor: 'pointer', fontSize: '0.85rem', color: 'var(--text-muted)', fontFamily: 'var(--font-body)',
-                  }}>
-                    <span style={{display:'flex',alignItems:'center',gap:6}}>{theme === 'dark' ? <><Sun size={14} strokeWidth={1.8}/>Light</> : <><Moon size={14} strokeWidth={1.8}/>Dark</>}</span>
-                  </button>
-
                 </div>
               </div>
             </motion.div>

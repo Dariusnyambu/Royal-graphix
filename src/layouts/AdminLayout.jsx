@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Outlet, NavLink, useNavigate } from 'react-router-dom'
 import { LayoutDashboard, Image, MessageSquare, BarChart2, FileText, Settings, LogOut, Zap, FileInput, KanbanSquare, Gift, Star, Briefcase, Wrench, UserSquare2 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
@@ -16,10 +17,17 @@ const SIDEBAR_LINKS = [
   { path: '/admin/reviews',      label: 'Reviews',         icon: Star },
   { path: '/admin/jobs',         label: 'Job Postings',    icon: UserSquare2 },
   { path: '/admin/careers',      label: 'Applications',    icon: Briefcase },
+  { path: '/admin/billing',      label: 'Quotes, Invoices & Receipts', icon: FileText },
+  { path: '/admin/payment-settings', label: 'Payment & Billing', icon: Settings },
+  { path: '/admin/calculator',   label: 'Calculator Pricing', icon: Settings },
+  { path: '/admin/kita',         label: 'Kita Training', icon: MessageSquare },
+  { path: '/admin/kita-conversations', label: 'Kita Conversations', icon: MessageSquare },
+  { path: '/admin/hero-slides', label: 'Hero Slides', icon: Settings },
   { path: '/admin/settings',     label: 'Settings',        icon: Settings },
 ]
 
 export default function AdminLayout() {
+  const [menu, setMenu] = useState(false)
   const { user, signOut } = useAuth()
   const navigate = useNavigate()
 
@@ -30,9 +38,10 @@ export default function AdminLayout() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex' }}>
+    <div className="rg-admin" style={{ minHeight: '100vh', display: 'flex' }}>
+      <button className="rg-menu" aria-expanded={menu} onClick={() => setMenu(m => !m)}>{menu ? 'Close menu' : '☰ Menu'}</button>
       {/* Sidebar */}
-      <aside style={{
+      <aside className={menu ? 'rg-side open' : 'rg-side'} onClick={e => e.target.closest('a') && setMenu(false)} style={{
         width: 240, flexShrink: 0,
         background: 'var(--surface)',
         borderRight: '1px solid var(--border)',
