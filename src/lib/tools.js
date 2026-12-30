@@ -17,6 +17,8 @@ export const TOOLS = [
   ['fonts', 'Image & Graphic Design', 'Font Pairing Tool', 'Preview heading and body fonts and copy the CSS.', 'Designers and content creators.'],
   ['compress', 'Image & Graphic Design', 'Image Compressor', 'Shrink images on your own device.', 'Website owners and creators.'],
   ['remove-bg', 'Image & Graphic Design', 'Background Remover', 'Cut out the background from photos of people.', 'Sellers, designers and job seekers.'],
+  ['poster', 'Image & Graphic Design', 'Offer Poster Creator', 'Design sale and offer posters from templates.', 'Shops, supermarkets, boutiques and restaurants.'],
+  ['letterhead', 'Printing & Branding', 'Business Letterhead Creator', 'Make a print-ready A4 letterhead.', 'Companies, schools, churches and consultants.'],
 ].map(([slug, category, name, description, who], i) => ({ slug, category, name, description, who, sort: i, enabled: true, featured: ['invoice', 'profit', 'seo'].includes(slug), badge: '' }))
 
 export const merge = rows => TOOLS.map(t => ({ ...t, ...rows?.find(r => r.slug === t.slug)?.data })).sort((a, b) => a.sort - b.sort)

@@ -52,7 +52,8 @@
     "qrcode": "^1.5.4",
     "mammoth": "^1.8.0",
     "jszip": "^3.10.1",
-    "@huggingface/transformers": "^3.5.0"
+    "@huggingface/transformers": "^3.5.0",
+    "jspdf": "^3.0.1"
   },
   "optionalDependencies": {
     "@supabase/supabase-js": "^2.39.0"
