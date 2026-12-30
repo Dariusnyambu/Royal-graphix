@@ -12,6 +12,11 @@ export const TOOLS = [
   ['seo', W, 'Website SEO Checker', 'Score a page and see what to fix.', 'Website owners.'],
   ['domain', W, 'Domain Name Checker', 'Check a name across popular endings.', 'New businesses and creators.'],
   ['cost-calculator', W, 'Website Cost Calculator', 'Estimate a website and request a quote.', 'Anyone planning a website.'],
+  ['print-size', 'Printing & Branding', 'Print Size and DPI Calculator', 'Check whether an image is sharp enough to print.', 'Designers, printers and marketers.'],
+  ['palette', 'Image & Graphic Design', 'Colour Palette Generator', 'Palettes and gradients with copy and export.', 'Designers and brand owners.'],
+  ['fonts', 'Image & Graphic Design', 'Font Pairing Tool', 'Preview heading and body fonts and copy the CSS.', 'Designers and content creators.'],
+  ['compress', 'Image & Graphic Design', 'Image Compressor', 'Shrink images on your own device.', 'Website owners and creators.'],
+  ['remove-bg', 'Image & Graphic Design', 'Background Remover', 'Cut out the background from photos of people.', 'Sellers, designers and job seekers.'],
 ].map(([slug, category, name, description, who], i) => ({ slug, category, name, description, who, sort: i, enabled: true, featured: ['invoice', 'profit', 'seo'].includes(slug), badge: '' }))
 
 export const merge = rows => TOOLS.map(t => ({ ...t, ...rows?.find(r => r.slug === t.slug)?.data })).sort((a, b) => a.sort - b.sort)

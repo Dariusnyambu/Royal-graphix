@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { FileText, FileSignature, Receipt, Percent, BadgePercent, Landmark, Wallet, QrCode, MessageCircle, Search, Globe, Calculator } from 'lucide-react'
+import { FileText, FileSignature, Receipt, Percent, BadgePercent, Landmark, Wallet, QrCode, MessageCircle, Search, Globe, Calculator, Printer, Palette, Type, Minimize2, Scissors } from 'lucide-react'
 import SEO from '@/components/seo/SEO'
 import PageWrapper from '@/components/ui/PageWrapper'
 import { useTools } from '@/hooks/useTools'
 
-const ICONS = { invoice: FileText, quotation: FileSignature, receipt: Receipt, profit: Percent, vat: BadgePercent, loan: Landmark, 'cash-flow': Wallet, 'qr-code': QrCode, 'whatsapp-link': MessageCircle, seo: Search, domain: Globe, 'cost-calculator': Calculator }
+const ICONS = { 'print-size': Printer, palette: Palette, fonts: Type, compress: Minimize2, 'remove-bg': Scissors, invoice: FileText, quotation: FileSignature, receipt: Receipt, profit: Percent, vat: BadgePercent, loan: Landmark, 'cash-flow': Wallet, 'qr-code': QrCode, 'whatsapp-link': MessageCircle, seo: Search, domain: Globe, 'cost-calculator': Calculator }
 
 export default function Tools() {
   const [all] = useTools()

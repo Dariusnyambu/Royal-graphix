@@ -17,10 +17,11 @@ export default function KitaKnowledge() {
 
   const load = async () => {
     try {
-      const a = await supabase.from('kita_knowledge').select('*').order('updated_at', { ascending: false })
+      const a = await supabase.from('kita_knowledge').select('*').order('updated_at', { ascending: false }).range(0, 999)
+      const more = await supabase.from('kita_knowledge').select('*').order('updated_at', { ascending: false }).range(1000, 2999)
       const b = await supabase.from('kita_activity').select('*').order('id', { ascending: false }).limit(20)
       if (a.error || b.error) throw a.error || b.error
-      setRows(a.data || []); setLog(b.data || [])
+      setRows([...(a.data || []), ...(more.data || [])]); setLog(b.data || [])
     } catch (e) { toast.error(`Could not load: ${e.message}`) }
   }
   useEffect(() => { load() }, [])
@@ -60,7 +61,8 @@ export default function KitaKnowledge() {
       {result && <p style={{ whiteSpace: 'pre-wrap' }}>{result}</p>}
 
       <input className="input-base" placeholder="Search entries" value={find} onChange={e => setFind(e.target.value)} />
-      {shown.map(r => (
+      {shown.length > 50 && <p>Showing 50 of {shown.length}. Search to narrow the list.</p>}
+      {shown.slice(0, 50).map(r => (
         <div key={r.id} className="card" style={{ padding: '1rem' }}>
           <strong>{r.question}</strong>
           <p>{r.category}, {r.status}{r.enabled ? '' : ', disabled'}</p>
