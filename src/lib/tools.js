@@ -7,7 +7,7 @@ export const TOOLS = [
   ['vat', B, 'VAT and Tax Calculator', 'Add or extract VAT at your rate.', 'Business owners and bookkeepers.'],
   ['loan', B, 'Loan Calculator', 'See repayments and compare offers.', 'Anyone planning to borrow.'],
   ['cash-flow', B, 'Cash Flow Tracker', 'Track income and expenses on your device.', 'Small businesses and side hustles.'],
-  ['qr-code', M, 'QR Code Generator', 'QR codes in your brand colours.', 'Restaurants, events and retailers.'],
+  ['qr-code', M, 'QR Code Generator', 'Share posters, menus and links with a QR code.', 'Restaurants, events and retailers.'],
   ['whatsapp-link', M, 'WhatsApp Link Generator', 'Click-to-chat link with a ready message.', 'Anyone taking orders on WhatsApp.'],
   ['seo', W, 'Website SEO Checker', 'Score a page and see what to fix.', 'Website owners.'],
   ['domain', W, 'Domain Name Checker', 'Check a name across popular endings.', 'New businesses and creators.'],
@@ -19,6 +19,7 @@ export const TOOLS = [
   ['remove-bg', 'Image & Graphic Design', 'Background Remover', 'Cut out the background from photos of people.', 'Sellers, designers and job seekers.'],
   ['poster', 'Image & Graphic Design', 'Offer Poster Creator', 'Design sale and offer posters from templates.', 'Shops, supermarkets, boutiques and restaurants.'],
   ['letterhead', 'Printing & Branding', 'Business Letterhead Creator', 'Make a print-ready A4 letterhead.', 'Companies, schools, churches and consultants.'],
+  ['gradient', 'Image & Graphic Design', 'Gradient Generator', 'Make and download gradients with ready CSS.', 'Designers and website owners.'],
 ].map(([slug, category, name, description, who], i) => ({ slug, category, name, description, who, sort: i, enabled: true, featured: ['invoice', 'profit', 'seo'].includes(slug), badge: '' }))
 
 export const merge = rows => TOOLS.map(t => ({ ...t, ...rows?.find(r => r.slug === t.slug)?.data })).sort((a, b) => a.sort - b.sort)

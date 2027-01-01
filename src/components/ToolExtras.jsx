@@ -11,6 +11,7 @@ export default function ToolExtras() {
   const slug = pathname.startsWith('/tools/') ? pathname.slice(7) : ''
   useEffect(() => {
     if (!slug) return
+    try { const k = 'rg-recent-tools', old = JSON.parse(localStorage.getItem(k)) || []; localStorage.setItem(k, JSON.stringify([slug, ...old.filter(x => x !== slug)].slice(0, 3))) } catch { /* private mode */ }
     ;(async () => {
       try {
         await supabase.rpc('bump_tool', { t: slug })

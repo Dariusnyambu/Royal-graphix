@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import SEO from '@/components/seo/SEO'
 import PageWrapper from '@/components/ui/PageWrapper'
+import { styleNames, styleCss } from '@/design/docStyles'
 import { lineCents, totals } from '@/lib/invoice'
 
 const day = (add = 0) => { const d = new Date(Date.now() + add * 864e5); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10) }
@@ -34,8 +35,8 @@ export default function InvoiceGenerator({ kind = 'invoice' }) {
   const balance = Math.max(0, t.total - paid)
   const status = !paid ? 'Unpaid' : balance ? 'Part paid' : 'Paid in full'
   const saveProfile = () => {
-    const { business, contact, color, payment, notes } = f
-    try { localStorage.setItem(PROFILE, JSON.stringify({ f: { business, contact, color, payment, notes }, logo })); toast.success('Business details saved on this device') }
+    const { business, contact, color, payment, notes, template } = f
+    try { localStorage.setItem(PROFILE, JSON.stringify({ f: { business, contact, color, payment, notes, template }, logo })); toast.success('Business details saved on this device') }
     catch { toast.error('Could not save. Try a smaller logo.') }
   }
   const money = c => `${f.currency} ${(c / 100).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -92,6 +93,7 @@ export default function InvoiceGenerator({ kind = 'invoice' }) {
                     : <input className="input-base" type={type || 'text'} value={f[k] || ''} onChange={set(k)} />}
                 </label>
               ))}
+              <label>Design<select className="input-base" value={f.template || 0} onChange={set('template')}>{styleNames(kind).map((n, i) => <option key={n} value={i}>{n}</option>)}</select></label>
               <label>Brand colour<input type="color" value={f.color || '#C8102E'} onChange={set('color')} /></label>
               <label>Currency
                 <select className="input-base" value={f.currency} onChange={set('currency')}>
@@ -125,12 +127,17 @@ export default function InvoiceGenerator({ kind = 'invoice' }) {
               </div>
               <div style={{ overflowX: 'auto' }}>
                 <div ref={sheet}>
-                  <div style={{ background: '#fff', color: '#111', padding: 24, borderTop: `8px solid ${f.color || '#C8102E'}`, fontSize: 13, overflowWrap: 'anywhere' }}>
+                  <style>{styleCss(Number(f.template) || 0, f.color || '#C8102E')}</style>
+                  <div className="sheet" style={{ background: '#fff', color: '#111', padding: 24, borderTop: `8px solid ${f.color || '#C8102E'}`, fontSize: 13, overflowWrap: 'anywhere' }}>
+                    <div className="hd">
                     {logo && <img src={logo} alt="Business logo" style={{ maxHeight: 70, maxWidth: 200 }} />}
                     <div style={{ fontSize: 22, fontWeight: 700 }}>{f.business || 'Your business'}</div>
                     <div style={pre}>{f.contact}</div>
+                    </div>
+                    <div className="ti">
                     <div style={{ fontSize: 18, color: f.color || '#C8102E', fontWeight: 700 }}>{name} {f.number}</div>
                     <div style={pre}>{kind === 'receipt' ? `Payment date: ${f.issued}\nMethod: ${f.method}\nReference: ${f.ref || 'None'}` : `Issued: ${f.issued}\n${kind === 'quotation' ? 'Valid until' : 'Due'}: ${f.due}`}</div>
+                    </div>
                     <strong>{kind === 'receipt' ? 'Received from' : kind === 'quotation' ? 'Prepared for' : 'Bill to'}: {f.client}</strong>
                     <div style={pre}>{f.clientContact}</div>
                     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -139,7 +146,7 @@ export default function InvoiceGenerator({ kind = 'invoice' }) {
                         {items.map(i => <tr key={i.id}><td style={left}>{i.desc}</td><td style={cell}>{i.qty}</td><td style={cell}>{money(lineCents({ qty: 1, price: i.price }))}</td><td style={cell}>{money(lineCents(i))}</td></tr>)}
                       </tbody>
                     </table>
-                    <div style={{ textAlign: 'right', margin: '12px 0 20px' }}>
+                    <div className="tot" style={{ textAlign: 'right', margin: '12px 0 20px' }}>
                       <div>Subtotal: {money(t.sub)}</div>
                       {discount > 0 && <div>Discount: {money(discount)}</div>}
                       {vatOn && <div>VAT ({f.vatRate || 0}%): {money(t.vat)}</div>}

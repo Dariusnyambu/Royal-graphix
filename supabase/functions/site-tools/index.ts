@@ -95,7 +95,7 @@ Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   try {
     const { action, value } = await req.json()
-    if (!['domain', 'seo', 'import'].includes(action) || typeof value !== 'string' || value.length > 300) throw new Error('Invalid request')
+    if (!['domain', 'seo', 'import', 'qr-upload'].includes(action) || typeof value !== 'string' || value.length > (action === 'qr-upload' ? 4_200_000 : 300)) throw new Error('Invalid request')
     const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
     if (action === 'import') {
       const { data } = await db.auth.getUser(req.headers.get('authorization')?.replace('Bearer ', '') || '')
@@ -110,6 +110,17 @@ Deno.serve(async req => {
     if (error) throw new Error('The tool is not set up yet')
     if ((count || 0) >= 10) throw new Error('Too many checks. Try again in 10 minutes.')
     await db.from('tool_hits').insert({ ip, action })
+    if (action === 'qr-upload') {
+      const type = value.match(/^data:image\/(png|jpeg|webp);base64,/)?.[1]
+      if (!type) throw new Error('Unsupported image')
+      const bytes = Uint8Array.from(atob(value.split(',')[1]), c => c.charCodeAt(0))
+      const real = type === 'png' ? bytes[0] === 0x89 && bytes[1] === 0x50 : type === 'jpeg' ? bytes[0] === 0xff && bytes[1] === 0xd8 : bytes[8] === 0x57 && bytes[9] === 0x45
+      if (!real) throw new Error('Unsupported image')
+      const file = `${crypto.randomUUID()}.${type}`
+      const up = await db.storage.from('qr-images').upload(file, bytes, { contentType: `image/${type}`, cacheControl: '31536000' })
+      if (up.error) throw new Error('Upload failed')
+      return reply({ file })
+    }
     return reply(action === 'domain' ? await domains(value) : await seo(value.trim()))
   } catch (e) { return reply({ error: (e as Error).message }) }
 })

@@ -49,6 +49,8 @@ import QuoteAccept from '@/pages/QuoteAccept'
 import ToolExtras from '@/components/ToolExtras'
 import { PrintSize, PaletteTool, FontPairing, Compressor, RemoveBg } from '@/pages/tools/DesignTools'
 import { PosterCreator, LetterheadCreator } from '@/pages/tools/DesignStudio'
+import { ImageView } from '@/components/tools/Extras'
+import GradientTool from '@/pages/tools/GradientTool'
 import Tools from '@/pages/tools/Tools'
 import InvoiceGenerator from '@/pages/tools/InvoiceGenerator'
 import CostCalculator from '@/pages/tools/CostCalculator'
@@ -86,6 +88,7 @@ export default function App() {
               <Route path="/track" element={<TrackProject />} />
               <Route path="/refer" element={<Refer />} />
               <Route path="/quote/:id" element={<QuoteAccept />} />
+              <Route path="/view/:file" element={<ImageView />} />
               <Route path="/tools" element={<Tools />} />
               <Route path="/tools/print-size" element={<PrintSize />} />
               <Route path="/tools/palette" element={<PaletteTool />} />
@@ -94,6 +97,7 @@ export default function App() {
               <Route path="/tools/remove-bg" element={<RemoveBg />} />
               <Route path="/tools/poster" element={<PosterCreator />} />
               <Route path="/tools/letterhead" element={<LetterheadCreator />} />
+              <Route path="/tools/gradient" element={<GradientTool />} />
               <Route path="/tools/invoice" element={<InvoiceGenerator />} />
               <Route path="/tools/quotation" element={<InvoiceGenerator kind="quotation" />} />
               <Route path="/tools/receipt" element={<InvoiceGenerator kind="receipt" />} />

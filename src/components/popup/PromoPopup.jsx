@@ -27,7 +27,7 @@ export default function PromoPopup() {
   const [popups, setPopups] = useState([])
   const [open, setOpen] = useState(null)
   const [done, setDone] = useState(false)
-  const hidden = /^\/(admin|login|auth|reset|quote)/.test(pathname)
+  const hidden = /^\/(admin|login|auth|reset|quote|view)/.test(pathname)
 
   useEffect(() => {
     (async () => {
